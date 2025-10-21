@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Summary Viewer - Accordion</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #007AFF;
+            --text-primary: #1d1d1f;
+            --text-secondary: #86868b;
+            --border-color: #d2d2d7;
+            --background-color: #f5f5f7;
+            --white-color: #ffffff;
+            
+            --color-considering: #B8E0FF;
+            --color-considering-dark: #D4EDFF;
+            --color-forbidden: #FFBCBA;
+            --color-forbidden-dark: #FFD4D2;
+            --color-caution: #FFE0B8;
+            --color-caution-dark: #FFECD4;
+            --color-interest: #B8EDD0;
+            --color-interest-dark: #D4F5E3;
+            --color-neutral: #E0E0E5;
+            --color-neutral-dark: #EDEDF0;
+            --color-treatment: #B8ECFF;
+            --color-treatment-dark: #D4F5FF;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0;}
+        body {
+            background-color: var(--background-color);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            padding: 32px 24px;
+        }
+        .material-icons {
+            font-family: 'Material Icons';
+            vertical-align: middle;
+        }
+
+        .viewer-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* 헤더 */
+        .viewer-header {
+            background: linear-gradient(135deg, #ffffff 0%, #f9f9fb 100%);
+            border-radius: 20px;
+            padding: 24px 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .header-row:last-child {
+            margin-bottom: 0;
+            padding-top: 16px;
+            border-top: 1px solid rgba(0,0,0,0.06);
+        }
+        .patient-info {
+            font-size: 15px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .patient-info strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+        .status-badge {
+            background: linear-gradient(135deg, #34C759 0%, #30D158 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(52, 199, 89, 0.3);
+        }
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn:hover {
+            background: #f9f9fb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .btn.primary {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #0051D5 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+        }
+
+        /* 아코디언 섹션 */
+        .accordion-section {
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.04);
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .accordion-section:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .accordion-section.open {
+            box-shadow: 0 6px 24px rgba(0,0,0,0.1);
+        }
+
+        .accordion-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 28px;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--section-color) 0%, var(--section-color-dark) 100%);
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .accordion-header:hover {
+            filter: brightness(0.98);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex: 1;
+        }
+        .section-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .section-icon .material-icons {
+            font-size: 24px;
+            color: #2c3e50;
+        }
+        .header-title-group {
+            flex: 1;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+        .section-summary {
+            font-size: 13px;
+            color: #5a5a5f;
+            font-weight: 500;
+        }
+
+        .expand-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        .expand-icon .material-icons {
+            font-size: 24px;
+            color: #2c3e50;
+            transition: transform 0.3s;
+        }
+        .accordion-section.open .expand-icon .material-icons {
+            transform: rotate(180deg);
+        }
+
+        /* 섹션별 색상 */
+        .section-considering {
+            --section-color: var(--color-considering);
+            --section-color-dark: var(--color-considering-dark);
+        }
+        .section-forbidden {
+            --section-color: var(--color-forbidden);
+            --section-color-dark: var(--color-forbidden-dark);
+        }
+        .section-caution {
+            --section-color: var(--color-caution);
+            --section-color-dark: var(--color-caution-dark);
+        }
+        .section-interest {
+            --section-color: var(--color-interest);
+            --section-color-dark: var(--color-interest-dark);
+        }
+        .section-denial {
+            --section-color: var(--color-neutral);
+            --section-color-dark: var(--color-neutral-dark);
+        }
+        .section-treatment {
+            --section-color: var(--color-treatment);
+            --section-color-dark: var(--color-treatment-dark);
+        }
+
+        /* 아코디언 컨텐츠 */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .accordion-section.open .accordion-content {
+            max-height: 2000px;
+        }
+
+        .content-inner {
+            padding: 28px 32px;
+        }
+
+        .item-row {
+            padding: 16px 0;
+            border-bottom: 1px solid #f5f5f7;
+        }
+        .item-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .item-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            display: block;
+        }
+        .item-desc {
+            font-size: 15px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .evidence-link {
+            background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 4px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: help;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        .evidence-link:hover {
+            background: #e8e8ed;
+            transform: scale(1.05);
+        }
+
+        [data-tooltip] { position: relative; }
+        [data-tooltip]::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            min-width: 320px;
+            background: rgba(29, 29, 31, 0.95);
+            backdrop-filter: blur(20px);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            text-align: left;
+            white-space: pre-line;
+            z-index: 10;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            line-height: 1.5;
+        }
+        [data-tooltip]:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+
+<div class="viewer-container">
+    <header class="viewer-header">
+        <div class="header-row">
+            <div class="patient-info">
+                <strong>환자:</strong> 김OO(47/M) · <strong>차트일:</strong> 2025-09-29 · <strong>요약 기준:</strong> 최근 6개월 기록
+            </div>
+            <div class="status-badge">
+                <i class="material-icons" style="font-size:16px;">task_alt</i>
+                <span>AI 요약 완료 · 25.10.02 14:30</span>
+            </div>
+        </div>
+        <div class="header-row">
+            <div></div>
+            <div class="action-buttons">
+                <button class="btn"><i class="material-icons" style="font-size:18px;">restart_alt</i> AI정리</button>
+                <button class="btn"><i class="material-icons" style="font-size:18px;">visibility</i> 정리보기</button>
+                <button class="btn primary"><i class="material-icons" style="font-size:18px;">send</i> 자동이관</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="accordion-container">
+        <!-- 고민시술 (미결제) -->
+        <div class="accordion-section section-considering">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="header-left">
+                    <div class="section-icon">
+                        <i class="material-icons">psychology</i>
+                    </div>
+                    <div class="header-title-group">
+                        <div class="section-title">고민시술 (미결제)</div>
+                        <div class="section-summary">스킨보톡스, 리주란 HB 2cc</div>
+                    </div>
+                </div>
+                <div class="expand-icon">
+                    <i class="material-icons">expand_more</i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="item-row">
+                        <span class="item-label">스킨보톡스</span>
+                        <div class="item-desc">
+                            모공/결 보완 목적 상담. "비용 부담으로 보류" (25.08.09 상담)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#A〕 "모공 개선 목적, 다음 번 여유 생기면 진행" — 상담(25.08.09)">근거 보기</span>
+                    </div>
+                    <div class="item-row">
+                        <span class="item-label">리주란 HB 2cc</span>
+                        <div class="item-desc">
+                            "이마는 제외 원함" (25.02.14 상담)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#B〕 "토닝/리주란 시 이마 제외 요청" — 상담(25.02.14)">근거 보기</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 고민시술 (예결제) -->
+        <div class="accordion-section section-considering">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="header-left">
+                    <div class="section-icon">
+                        <i class="material-icons">pending_actions</i>
+                    </div>
+                    <div class="header-title-group">
+                        <div class="section-title">고민시술 (예결제)</div>
+                        <div class="section-summary">울트라콜 200 2회 중 1회 잔여</div>
+                    </div>
+                </div>
+                <div class="expand-icon">
+                    <i class="material-icons">expand_more</i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="item-row">
+                        <span class="item-label">울트라콜 200 2회 중 1회 잔여</span>
+                        <div class="item-desc">
+                            턱·이마 부위 개선 목표, 일정 미조율 (25.09.02 결제/메모)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#C〕 "울트라콜 2/2 결제, 1회 완료, 1회 잔여" — 결제/일일기록(25.09.02)">근거 보기</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 금지시술 -->
+        <div class="accordion-section section-forbidden">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="header-left">
+                    <div class="section-icon">
+                        <i class="material-icons">do_not_disturb_on</i>
+                    </div>
+                    <div class="header-title-group">
+                        <div class="section-title">금지시술</div>
+                        <div class="section-summary">필러(광대) 금지</div>
+                    </div>
+                </div>
+                <div class="expand-icon">
+                    <i class="material-icons">expand_more</i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="item-row">
+                        <span class="item-label">필러(광대)</span>
+                        <div class="item-desc">
+                            "과거 과교정 경험으로 금지 요청" (24.04.05 문진)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#D〕 "필러(광대) 과거 과교정으로 금지" — 문진(24.04.05)">근거 보기</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 주의시술 -->
+        <div class="accordion-section section-caution">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="header-left">
+                    <div class="section-icon">
+                        <i class="material-icons">warning_amber</i>
+                    </div>
+                    <div class="header-title-group">
+                        <div class="section-title">주의시술</div>
+                        <div class="section-summary">턱보톡스, 토닝 주의 필요</div>
+                    </div>
+                </div>
+                <div class="expand-icon">
+                    <i class="material-icons">expand_more</i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="item-row">
+                        <span class="item-label">턱보톡스</span>
+                        <div class="item-desc">
+                            "시술 후 볼 꺼짐 경험, 주의 필요" (24.04.05 문진)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#E〕 "턱보톡스 후 볼 꺼짐 경험, 용량 조절 필요" — 문진(24.04.05)">근거 보기</span>
+                    </div>
+                    <div class="item-row">
+                        <span class="item-label">토닝</span>
+                        <div class="item-desc">
+                            "이마 제외 요청" (반복 기재 24.06~25.08)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#F〕 "토닝 시 이마 제외" — 반복 기록(24.06~25.08)">근거 보기</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 관심증상 -->
+        <div class="accordion-section section-interest">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="header-left">
+                    <div class="section-icon">
+                        <i class="material-icons">lightbulb</i>
+                    </div>
+                    <div class="header-title-group">
+                        <div class="section-title">관심증상</div>
+                        <div class="section-summary">눈가주름, 얼굴 라인 개선 니즈</div>
+                    </div>
+                </div>
+                <div class="expand-icon">
+                    <i class="material-icons">expand_more</i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="item-row">
+                        <span class="item-label">눈가주름</span>
+                        <div class="item-desc">
+                            스킨보톡스·리주란 제안됨 (25.08.09 상담)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#G〕 "눈가 주름 개선 원함, 스킨보톡스/리주란 권유" — 상담(25.08.09)">근거 보기</span>
+                    </div>
+                    <div class="item-row">
+                        <span class="item-label">얼굴 라인(광대 넓어 보임)</span>
+                        <div class="item-desc">
+                            디자인 개선 니즈 (24.06.07 상담)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#H〕 "광대부 넓어 보임, 디자인 필요" — 상담(24.06.07)">근거 보기</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 거부증상 -->
+        <div class="accordion-section section-denial">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="header-left">
+                    <div class="section-icon">
+                        <i class="material-icons">comments_disabled</i>
+                    </div>
+                    <div class="header-title-group">
+                        <div class="section-title">거부증상</div>
+                        <div class="section-summary">해당 없음</div>
+                    </div>
+                </div>
+                <div class="expand-icon">
+                    <i class="material-icons">expand_more</i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="item-row">
+                        <div class="item-desc">해당 없음</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 치료증상 -->
+        <div class="accordion-section section-treatment">
+            <div class="accordion-header" onclick="toggleAccordion(this)">
+                <div class="header-left">
+                    <div class="section-icon">
+                        <i class="material-icons">healing</i>
+                    </div>
+                    <div class="header-title-group">
+                        <div class="section-title">치료증상 (진행/사후)</div>
+                        <div class="section-summary">온다리프팅, 리프토닝 진행중</div>
+                    </div>
+                </div>
+                <div class="expand-icon">
+                    <i class="material-icons">expand_more</i>
+                </div>
+            </div>
+            <div class="accordion-content">
+                <div class="content-inner">
+                    <div class="item-row">
+                        <span class="item-label">온다리프팅 3회 패키지</span>
+                        <div class="item-desc">
+                            탄력 관리 중(25.08~)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#I〕 "온다리프팅 3회 중 2회 완료, 탄력 개선 진행" — 시술기록(25.08~)">근거 보기</span>
+                    </div>
+                    <div class="item-row">
+                        <span class="item-label">리프토닝</span>
+                        <div class="item-desc">
+                            잡티·톤 개선 보조(25.09.06 시술)
+                        </div>
+                        <span class="evidence-link" data-tooltip="〔근거#J〕 "리프토닝 1회 완료, 사후관리 안내" — 시술기록(25.09.06)">근거 보기</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+function toggleAccordion(header) {
+    const section = header.parentElement;
+    const isOpen = section.classList.contains('open');
+    
+    // 모든 섹션 닫기
+    document.querySelectorAll('.accordion-section').forEach(s => {
+        s.classList.remove('open');
+    });
+    
+    // 클릭한 섹션만 열기 (이미 열려있었다면 닫힌 상태 유지)
+    if (!isOpen) {
+        section.classList.add('open');
+    }
+}
+</script>
+
+</body>
+</html>
